@@ -1,0 +1,6 @@
+{
+  "name": "RouteSync",
+  "description": "Smart institutional transport platform for live bus tracking, daily transport attendance, and route communication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RouteSync — Role Selection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'graphite': '#171A19',
+        'electric-lime': '#D4F36A',
+        'warm-ivory': '#F5F3EB',
+        'pure-white': '#FFFFFF',
+        'muted-sage': '#777F78',
+        'light-sage': '#E7EAE2',
+        'coral': '#E76B58',
+        'border-grey': '#E4E5DE',
+        'primary': '#171A19',
+        'on-primary': '#FFFFFF',
+        'accent': '#D4F36A',
+        'on-accent': '#171A19',
+        'surface': '#F5F3EB',
+        'on-surface': '#171A19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#171A19',
+        'surface-muted': '#E7EAE2',
+        'on-surface-muted': '#444746',
+        'surface-dark-elevated': '#2E3130',
+        'on-surface-dark-elevated': '#F5F3EB',
+        'outline': '#E4E5DE',
+        'on-coral': '#171A19',
+        'coral-text': '#A53A2C',
+        'coral-soft': '#FFEDEA',
+        'lime-soft': '#FAFFE4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1.4px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Sora:wght@400..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface px-page-margin py-6 flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-xl">
+      <header class="flex items-center justify-between">
+        <a href="../03-institution-selection/InstitutionSelection.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface-card text-on-surface-card border border-outline hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums">Step 2 of 3</span>
+      </header>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Sharda University • SHARDA-01</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">How do you travel?</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Choose your institutional role to load the right workspace.</p>
+      </div>
+
+      <section class="flex flex-col gap-gutter-md" aria-label="User roles">
+        <a href="../05-login/LoginScreen.html" class="bg-primary text-on-primary rounded-lg p-5 flex items-start justify-between gap-gutter-md border border-primary">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-12 h-12 rounded-md bg-accent text-on-accent flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]">school</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-primary">Student</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-sage">Track your campus bus, mark daily pickup attendance, and message your driver.</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-accent text-[22px] shrink-0">check_circle</span>
+        </a>
+
+        <a href="../05-login/LoginScreen.html" class="bg-surface-card text-on-surface-card rounded-lg p-5 flex items-start justify-between gap-gutter-md border border-outline hover:bg-surface-muted">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-12 h-12 rounded-md bg-surface-muted text-on-surface-card flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]">badge</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Faculty / Employee</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">View daily staff shuttle schedules, live ETAs, and commute history.</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-muted text-[20px] shrink-0">chevron_right</span>
+        </a>
+
+        <a href="../05-login/LoginScreen.html" class="bg-surface-card text-on-surface-card rounded-lg p-5 flex items-start justify-between gap-gutter-md border border-outline hover:bg-surface-muted">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-12 h-12 rounded-md bg-surface-muted text-on-surface-card flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]">directions_bus</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-card">Driver</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Start daily trips, share live GPS, navigate stops, and verify passenger boarding.</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-muted text-[20px] shrink-0">chevron_right</span>
+        </a>
+      </section>
+    </div>
+
+    <footer class="pt-4">
+      <a href="../05-login/LoginScreen.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-3.5 rounded-md bg-accent text-on-accent font-label text-label-lg hover:brightness-95">
+        <span data-design-text-token="label-lg">Continue as Student</span>
+      </a>
+    </footer>
+  </main>
+
+
+</body></html>

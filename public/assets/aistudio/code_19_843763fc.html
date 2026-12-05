@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RouteSync — Driver Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'graphite': '#171A19',
+        'electric-lime': '#D4F36A',
+        'warm-ivory': '#F5F3EB',
+        'pure-white': '#FFFFFF',
+        'muted-sage': '#777F78',
+        'light-sage': '#E7EAE2',
+        'coral': '#E76B58',
+        'border-grey': '#E4E5DE',
+        'primary': '#171A19',
+        'on-primary': '#FFFFFF',
+        'accent': '#D4F36A',
+        'on-accent': '#171A19',
+        'surface': '#F5F3EB',
+        'on-surface': '#171A19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#171A19',
+        'surface-muted': '#E7EAE2',
+        'on-surface-muted': '#444746',
+        'surface-dark-elevated': '#2E3130',
+        'on-surface-dark-elevated': '#F5F3EB',
+        'outline': '#E4E5DE',
+        'on-coral': '#171A19',
+        'coral-text': '#A53A2C',
+        'coral-soft': '#FFEDEA',
+        'lime-soft': '#FAFFE4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1.4px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Sora:wght@400..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="px-page-margin pt-6 flex flex-col gap-gutter-xl">
+      <!-- Driver Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-2 py-0.5 rounded-full bg-primary text-accent font-label text-label-sm">Driver Console</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">GPS Ready</span>
+          </div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1">Hello, Rajesh Kumar</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Sharda University • Morning Shift</p>
+        </div>
+        <a href="../27-driver-profile/DriverProfile.html" aria-label="Driver profile" class="shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZ8u0teVH05OrVAueKB_v3OXFc7C295S1yjMyiK_j1mQ6I5X44CfLP8T0Tl_b0BZvvtT08Zel2c2VSMSLjTLzwgAz4NkUHiSfXQo6z-EdbSD5cjI3WpR5IN8bc3gwpSGCNPi1lLV2MmW1JQ0tBvGcC1-huyt5sDVdNGzL0JPeeaX0pb4JPnNfCpED8bG-Cr_woKcS3xejN5RbEukHA3wuVDo_8zoRoOhYck9U8_0XWFry-5KGzZQ" alt="Rajesh Kumar" class="w-11 h-11 rounded-full object-cover border border-outline">
+        </a>
+      </header>
+
+      <!-- Large Prominent Trip Card -->
+      <article class="bg-primary text-on-primary rounded-lg p-5 flex flex-col gap-gutter-lg">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-sage uppercase tracking-wider">Assigned Vehicle</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary mt-0.5 tabular-nums">DL 3C AB 1234</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-sage">Tata Starbus Ultra AC • 42 Seats</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-dark-elevated text-accent font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span data-design-text-token="label-sm">GPS Online</span>
+          </span>
+        </div>
+
+        <div class="border-y border-surface-dark-elevated py-4 flex items-center justify-between">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-sage block">Route</span>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-on-primary mt-0.5">Sector 18 – University Campus</p>
+          </div>
+          <div class="text-right">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-sage block">Departure</span>
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-accent tabular-nums mt-0.5">08:10 AM</p>
+          </div>
+        </div>
+
+        <a href="../20-start-trip/StartTrip.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-4 rounded-md bg-accent text-on-accent font-label text-label-lg hover:brightness-95">
+          <span class="material-symbols-outlined text-[22px]">play_arrow</span>
+          <span data-design-text-token="label-lg">Start Trip</span>
+        </a>
+      </article>
+
+      <!-- Passenger Attendance Summary -->
+      <section class="grid grid-cols-3 gap-gutter-sm" aria-label="Passenger counts">
+        <div class="bg-surface-card border border-outline rounded-lg p-3.5 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Assigned</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface-card tabular-nums">34</span>
+        </div>
+        <div class="bg-lime-soft border border-outline rounded-lg p-3.5 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Present</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">29</span>
+        </div>
+        <div class="bg-coral-soft border border-outline rounded-lg p-3.5 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-coral-text">Absent</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-coral-text tabular-nums">5</span>
+        </div>
+      </section>
+
+      <!-- Operational Quick Links -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <a href="../22-passenger-list-boarding/PassengerListBoarding.html" class="bg-surface-card border border-outline rounded-lg p-4 flex items-center gap-gutter-sm hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-on-surface text-[22px]">groups</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-card">Passenger List</span>
+        </a>
+        <a href="../23-route-stops/RouteStops.html" class="bg-surface-card border border-outline rounded-lg p-4 flex items-center gap-gutter-sm hover:bg-surface-muted">
+          <span class="material-symbols-outlined text-on-surface text-[22px]">alt_route</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-card">Route &amp; Stops</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Driver Bottom Navigation -->
+    <nav aria-label="Driver navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-card border-t border-outline px-2 py-2 grid grid-cols-5 z-30">
+      <a href="../19-driver-dashboard/DriverDashboard.html" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-md bg-primary text-accent">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../21-active-trip/ActiveTrip.html" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-md text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]">navigation</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Active Trip</span>
+      </a>
+      <a href="../22-passenger-list-boarding/PassengerListBoarding.html" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-md text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Passengers</span>
+      </a>
+      <a href="../24-driver-notifications/DriverNotifications.html" class="relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-md text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="w-2 h-2 rounded-full bg-coral absolute top-1.5 right-5"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Alerts</span>
+      </a>
+      <a href="../27-driver-profile/DriverProfile.html" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-md text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

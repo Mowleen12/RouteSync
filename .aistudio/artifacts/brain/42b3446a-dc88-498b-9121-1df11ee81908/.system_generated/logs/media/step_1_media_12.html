@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RouteSync — Driver &amp; Vehicle Details</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'graphite': '#171A19',
+        'electric-lime': '#D4F36A',
+        'warm-ivory': '#F5F3EB',
+        'pure-white': '#FFFFFF',
+        'muted-sage': '#777F78',
+        'light-sage': '#E7EAE2',
+        'coral': '#E76B58',
+        'border-grey': '#E4E5DE',
+        'primary': '#171A19',
+        'on-primary': '#FFFFFF',
+        'accent': '#D4F36A',
+        'on-accent': '#171A19',
+        'surface': '#F5F3EB',
+        'on-surface': '#171A19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#171A19',
+        'surface-muted': '#E7EAE2',
+        'on-surface-muted': '#444746',
+        'surface-dark-elevated': '#2E3130',
+        'on-surface-dark-elevated': '#F5F3EB',
+        'outline': '#E4E5DE',
+        'on-coral': '#171A19',
+        'coral-text': '#A53A2C',
+        'coral-soft': '#FFEDEA',
+        'lime-soft': '#FAFFE4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1.4px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Sora:wght@400..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface px-page-margin py-6 flex flex-col gap-gutter-xl pb-12" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between">
+      <a href="../09-passenger-home/PassengerHomeDashboard.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface-card text-on-surface-card border border-outline hover:bg-surface-muted">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Driver &amp; Vehicle</h1>
+      <span class="w-11"></span>
+    </header>
+
+    <!-- Driver Card -->
+    <article class="bg-primary text-on-primary rounded-lg p-5 flex flex-col gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZ8u0teVH05OrVAueKB_v3OXFc7C295S1yjMyiK_j1mQ6I5X44CfLP8T0Tl_b0BZvvtT08Zel2c2VSMSLjTLzwgAz4NkUHiSfXQo6z-EdbSD5cjI3WpR5IN8bc3gwpSGCNPi1lLV2MmW1JQ0tBvGcC1-huyt5sDVdNGzL0JPeeaX0pb4JPnNfCpED8bG-Cr_woKcS3xejN5RbEukHA3wuVDo_8zoRoOhYck9U8_0XWFry-5KGzZQ" alt="Rajesh Kumar" class="w-16 h-16 rounded-full object-cover border-2 border-accent">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm">Assigned Driver</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary mt-1">Rajesh Kumar</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-sage tabular-nums">+91 98104 55123</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <a href="tel:+919810455123" class="py-3 px-4 rounded-md bg-accent text-on-accent font-label text-label-lg flex items-center justify-center gap-2 hover:brightness-95">
+          <span class="material-symbols-outlined text-[18px]">call</span>
+          <span data-design-text-token="label-lg">Call Driver</span>
+        </a>
+        <a href="../15-communication/Communication.html" class="py-3 px-4 rounded-md bg-surface-dark-elevated text-on-surface-dark-elevated font-label text-label-lg flex items-center justify-center gap-2 hover:brightness-110">
+          <span class="material-symbols-outlined text-[18px]">chat</span>
+          <span data-design-text-token="label-lg">Message</span>
+        </a>
+      </div>
+    </article>
+
+    <!-- Vehicle Details -->
+    <section class="bg-surface-card border border-outline rounded-lg divide-y divide-outline">
+      <div class="p-4 flex items-center justify-between">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Registration Number</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface-card tabular-nums">DL 3C AB 1234</span>
+      </div>
+      <div class="p-4 flex items-center justify-between">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Vehicle Model</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-card">Tata Starbus Ultra AC</span>
+      </div>
+      <div class="p-4 flex items-center justify-between">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Assigned Route</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-card">Sector 18 – Campus</span>
+      </div>
+      <div class="p-4 flex items-center justify-between">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Transport Helpline</span>
+        <a href="tel:1800112233" data-design-text-token="label-lg" class="font-label text-label-lg text-coral-text tabular-nums underline underline-offset-4">1800 112 233</a>
+      </div>
+    </section>
+
+    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-center">Driver details are limited to institution-authorised transport contacts.</p>
+  </div>
+
+
+</body></html>
