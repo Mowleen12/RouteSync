@@ -625,6 +625,7 @@ fun LoginScreen(
     onForgotPassword: () -> Unit,
     onLoginSubmit: () -> Unit,
     onLoginWithOtp: () -> Unit,
+    isSigningIn: Boolean = false,
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -662,7 +663,7 @@ fun LoginScreen(
                         color = Graphite,
                     )
                     Text(
-                        text = "Enter your institution-registered email or phone number (${uiState.selectedRole.title}).",
+                        text = "Sign in with your institution-registered email address (${uiState.selectedRole.title}).",
                         style = MaterialTheme.typography.bodyMedium,
                         color = OnSurfaceMuted,
                     )
@@ -696,7 +697,7 @@ fun LoginScreen(
                 }
 
                 RouteSyncLabeledField(
-                    label = "Email or phone number",
+                    label = "Institution email address",
                     value = uiState.loginIdentifier,
                     onValueChange = onIdentifierChange,
                     testTag = "login_identifier_input",
@@ -737,9 +738,9 @@ fun LoginScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
                     RouteSyncPrimaryButton(
-                        text = "Login",
+                        text = if (isSigningIn) "Connecting..." else "Login",
                         onClick = onLoginSubmit,
-                        enabled = uiState.loginIdentifier.isNotBlank() && uiState.loginPassword.isNotBlank(),
+                        enabled = !isSigningIn && uiState.loginIdentifier.isNotBlank() && uiState.loginPassword.isNotBlank(),
                         testTag = "login_submit_button",
                     )
                     RouteSyncTertiaryButton(

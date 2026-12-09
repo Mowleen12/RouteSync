@@ -3,6 +3,7 @@ package com.example.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.location.RouteDirectionsRepository
+import com.example.network.RouteSyncApi
 import com.example.model.AttendanceHistoryEntry
 import com.example.model.AttendanceStatus
 import com.example.model.BoardingStatus
@@ -24,19 +25,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 
 data class RouteSyncUiState(
     val institutions: List<Institution> = defaultInstitutions(),
     val selectedInstitutionId: String = "sharda",
     val institutionSearchQuery: String = "Sharda",
     val selectedRole: UserRole = UserRole.STUDENT,
-    val loginIdentifier: String = "aarav.sharma@sharda.ac.in",
-    val loginPassword: String = "RouteSync2026",
+    val loginIdentifier: String = "",
+    val loginPassword: String = "",
     val otpDigits: List<String> = listOf("4", "8", "2", "9", "1", ""),
     val otpSecondsRemaining: Int = 102,
     val locationGranted: Boolean = false,
     val notificationGranted: Boolean = false,
     val isLoggedIn: Boolean = false,
+    val isSigningIn: Boolean = false,
+    val apiError: String? = null,
+    val apiPassengerId: String? = null,
     val vehicleNumber: String = "DL 3C AB 1234",
     val vehicleModel: String = "Tata Starbus Ultra AC",
     val vehicleCapacity: Int = 42,
@@ -125,6 +131,10 @@ data class RouteSyncUiState(
 class RouteSyncViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(RouteSyncUiState())
     val uiState: StateFlow<RouteSyncUiState> = _uiState.asStateFlow()
+    private val api = RouteSyncApi()
+    private var authToken: String? = null
+    private var signedInUser: JSONObject? = null
+    private var lastLocationSentAtMillis = 0L
 
     init {
         recalculateShortestPath(optimizeStopOrder = true)
@@ -141,6 +151,18 @@ class RouteSyncViewModel : ViewModel() {
                 }
             }
         }
+        viewModelScope.launch {
+            while (true) {
+                delay(15_000L)
+                val token = authToken ?: continue
+                val user = signedInUser ?: continue
+                try {
+                    refreshWorkspace(token, user)
+                } catch (error: Exception) {
+                    showApiError(error.message ?: "Could not refresh the shared RouteSync workspace.")
+                }
+            }
+        }
     }
 
     fun updateInstitutionSearch(query: String) {
@@ -153,11 +175,7 @@ class RouteSyncViewModel : ViewModel() {
 
     fun selectRole(role: UserRole) {
         _uiState.update { state ->
-            val defaultIdentifier = when (role) {
-                UserRole.STUDENT -> "aarav.sharma@sharda.ac.in"
-                UserRole.FACULTY -> "meera.iyer@sharda.ac.in"
-                UserRole.DRIVER -> "rajesh.driver@sharda.ac.in"
-            }
+            val defaultIdentifier = ""
             val displayPassengerName = when (role) {
                 UserRole.FACULTY -> "Dr. Meera Iyer"
                 else -> "Aarav Sharma"
@@ -198,8 +216,227 @@ class RouteSyncViewModel : ViewModel() {
         _uiState.update { it.copy(otpSecondsRemaining = 120) }
     }
 
-    fun markLoggedIn() {
-        _uiState.update { it.copy(isLoggedIn = true) }
+    fun signIn(onComplete: (Boolean) -> Unit) {
+        if (_uiState.value.isSigningIn) return
+        _uiState.update { it.copy(isSigningIn = true, apiError = null) }
+        viewModelScope.launch {
+            try {
+                val session = api.signIn(
+                    email = _uiState.value.loginIdentifier.trim(),
+                    password = _uiState.value.loginPassword,
+                )
+                val workspace = api.loadWorkspace(session.token)
+                val signedInState = workspace.toSignedInState(session.user)
+                authToken = session.token
+                signedInUser = session.user
+                _uiState.update {
+                    signedInState.copy(
+                        isLoggedIn = true,
+                        isSigningIn = false,
+                        apiError = null,
+                    )
+                }
+                onComplete(true)
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isSigningIn = false,
+                        apiError = error.message ?: "Could not connect to the RouteSync service.",
+                    )
+                }
+                onComplete(false)
+            }
+        }
+    }
+
+    fun rejectUnsupportedOtpLogin() {
+        _uiState.update {
+            it.copy(apiError = "One-time-code sign-in is not available yet. Sign in with your institution password.")
+        }
+    }
+
+    private fun JSONObject.toSignedInState(user: JSONObject): RouteSyncUiState {
+        val email = user.optString("email").lowercase()
+        val role = user.optString("role")
+        val passengers = optJSONArray("passengers").asJsonObjects()
+        val drivers = optJSONArray("drivers").asJsonObjects()
+        val passenger = passengers.firstOrNull { it.optString("email").equals(email, ignoreCase = true) }
+        val driver = drivers.firstOrNull { it.optString("email").equals(email, ignoreCase = true) }
+        val selectedDriver = driver.takeIf { role == "driver" }
+        val selectedPassenger = passenger.takeIf { role == "passenger" }
+        if (selectedDriver == null && selectedPassenger == null) {
+            throw IllegalStateException("This account has no assigned passenger or driver profile in the RouteSync workspace.")
+        }
+
+        val routes = optJSONArray("routes").asJsonObjects()
+        val vehicles = optJSONArray("vehicles").asJsonObjects()
+        val selectedRouteId = selectedDriver?.optString("routeId")
+            ?: selectedPassenger?.optString("routeId").orEmpty()
+        val route = routes.firstOrNull { it.optString("id") == selectedRouteId }
+        if (selectedRouteId.isBlank() || route == null) {
+            throw IllegalStateException("No route is assigned to this RouteSync account yet.")
+        }
+        val assignedVehicleId = selectedDriver?.optString("vehicleId")
+        val vehicle = vehicles.firstOrNull {
+            (assignedVehicleId != null && it.optString("id") == assignedVehicleId) ||
+                it.optString("registration") == route.optString("vehicleReg")
+        }
+        val routeStops = optJSONArray("stops").asJsonObjects()
+            .filter { it.optString("routeId") == selectedRouteId }
+            .sortedBy { it.optInt("orderIndex") }
+        if (routeStops.isEmpty()) {
+            throw IllegalStateException("No stops are configured for the assigned RouteSync route.")
+        }
+        val mappedStops = routeStops.mapIndexed { index, stop ->
+            val coordinates = stop.optString("coordinates").split(',')
+            val latitude = stop.optDoubleOrNull("lat") ?: coordinates.getOrNull(0)?.trim()?.toDoubleOrNull() ?: 0.0
+            val longitude = stop.optDoubleOrNull("lng") ?: coordinates.getOrNull(1)?.trim()?.toDoubleOrNull() ?: 0.0
+            RouteStop(
+                id = stop.optString("id"),
+                index = index + 1,
+                name = stop.optString("name", "Stop ${index + 1}"),
+                subtitle = stop.optString("designation"),
+                scheduledTime = stop.optString("estArrival"),
+                etaMinutes = 0,
+                passengerCount = stop.optInt("passengerCount"),
+                state = when {
+                    index == 0 -> StopState.NEXT
+                    index == routeStops.lastIndex -> StopState.DESTINATION
+                    else -> StopState.UPCOMING
+                },
+                latitude = latitude,
+                longitude = longitude,
+            )
+        }
+
+        val routePassengers = passengers.filter { it.optString("routeId") == selectedRouteId }
+        val mappedPassengers = routePassengers.map { item ->
+            PassengerBoardingItem(
+                id = item.optString("id"),
+                name = item.optString("name"),
+                studentId = item.optString("externalId").ifBlank { item.optString("id") },
+                stopName = item.optString("pickupStop"),
+                selfAttendance = item.optString("selfReportedStatus").toAttendanceStatus(),
+                boardingStatus = when (item.optString("driverVerifiedStatus")) {
+                    "Boarded" -> BoardingStatus.BOARDED
+                    "Not Boarded" -> BoardingStatus.NOT_BOARDED
+                    else -> BoardingStatus.AWAITING
+                },
+            )
+        }
+        val loggedInPassenger = selectedPassenger ?: JSONObject()
+        val institution = optJSONObject("institution") ?: JSONObject()
+        val selectedRole = if (selectedDriver != null) UserRole.DRIVER else {
+            if (loggedInPassenger.optString("role").equals("Student", ignoreCase = true)) {
+                UserRole.STUDENT
+            } else {
+                UserRole.FACULTY
+            }
+        }
+        val defaults = RouteSyncUiState()
+        val location = vehicle?.let {
+            GeoPoint(it.optDouble("lat", defaults.busLocation.latitude), it.optDouble("lng", defaults.busLocation.longitude))
+        } ?: defaults.busLocation
+        val name = selectedDriver?.optString("name") ?: loggedInPassenger.optString("name")
+        val institutionName = institution.optString("name", defaults.selectedInstitution.name)
+        val primaryStop = selectedDriver?.let { mappedStops.first().name } ?: loggedInPassenger.optString("pickupStop")
+        val status = loggedInPassenger.optString("selfReportedStatus").toAttendanceStatus()
+        val workspaceNotifications = optJSONArray("notifications").asJsonObjects().map { item ->
+            val title = item.optString("title")
+            val type = when {
+                title.contains("delay", ignoreCase = true) -> NotificationType.DELAYED
+                title.contains("trip", ignoreCase = true) -> NotificationType.TRIP_STARTED
+                title.contains("schedule", ignoreCase = true) -> NotificationType.SCHEDULE_UPDATE
+                title.contains("complete", ignoreCase = true) -> NotificationType.COMPLETED
+                else -> NotificationType.REMINDER
+            }
+            NotificationItem(
+                id = item.optString("id"),
+                group = item.optString("audience"),
+                title = title,
+                message = item.optString("message"),
+                time = item.optString("sentAt"),
+                type = type,
+                isUnread = true,
+            )
+        }
+        val activeTrip = optJSONArray("trips").asJsonObjects().any {
+            it.optString("routeId") == selectedRouteId &&
+                (it.optString("status") == "On Route" || it.optString("status") == "Delayed")
+        }
+
+        return defaults.copy(
+            selectedRole = selectedRole,
+            loginIdentifier = email,
+            selectedInstitutionId = "sharda",
+            institutions = listOf(defaults.selectedInstitution.copy(name = institutionName)),
+            passengerName = name.ifBlank { defaults.passengerName },
+            passengerId = loggedInPassenger.optString("externalId").ifBlank { loggedInPassenger.optString("id", defaults.passengerId) },
+            apiPassengerId = loggedInPassenger.optString("id").takeIf { it.isNotBlank() },
+            passengerDepartment = loggedInPassenger.optString("department", defaults.passengerDepartment),
+            passengerPhone = loggedInPassenger.optString("phone", defaults.passengerPhone),
+            routeName = route.optString("name", defaults.routeName),
+            vehicleNumber = vehicle?.optString("registration").orEmpty(),
+            vehicleModel = vehicle?.optString("model").orEmpty(),
+            vehicleCapacity = vehicle?.optInt("capacity", defaults.vehicleCapacity) ?: defaults.vehicleCapacity,
+            driverName = selectedDriver?.optString("name") ?: route.optString("driverName", defaults.driverName),
+            driverId = selectedDriver?.optString("employeeId") ?: selectedDriver?.optString("id") ?: defaults.driverId,
+            driverPhone = vehicle?.optString("driverPhone") ?: defaults.driverPhone,
+            pickupStop = primaryStop?.ifBlank { defaults.pickupStop } ?: defaults.pickupStop,
+            morningStatus = status,
+            morningSubmitted = status != AttendanceStatus.PENDING,
+            stops = mappedStops,
+            passengers = mappedPassengers,
+            passengerNotifications = workspaceNotifications,
+            driverNotifications = workspaceNotifications,
+            attendanceHistory = emptyList(),
+            chatMessages = emptyList(),
+            isTripActive = selectedDriver != null && activeTrip,
+            tripElapsedSeconds = 0,
+            busLocation = if (vehicle != null) location else mappedStops.first().geoPoint,
+        )
+    }
+
+    private suspend fun refreshWorkspace(token: String, user: JSONObject) {
+        val refreshed = api.loadWorkspace(token).toSignedInState(user)
+        _uiState.update { current ->
+            refreshed.copy(
+                isLoggedIn = current.isLoggedIn,
+                locationGranted = current.locationGranted,
+                notificationGranted = current.notificationGranted,
+                selectedLanguage = current.selectedLanguage,
+                notificationsEnabled = current.notificationsEnabled,
+                apiError = null,
+            )
+        }
+    }
+
+    private fun JSONArray?.asJsonObjects(): List<JSONObject> {
+        if (this == null) return emptyList()
+        return (0 until length()).mapNotNull { optJSONObject(it) }
+    }
+
+    private fun JSONObject.optDoubleOrNull(key: String): Double? {
+        if (!has(key) || isNull(key)) return null
+        return optDouble(key).takeIf { it.isFinite() }
+    }
+
+    private fun String.toAttendanceStatus(): AttendanceStatus = when (lowercase()) {
+        "present" -> AttendanceStatus.PRESENT
+        "absent" -> AttendanceStatus.ABSENT
+        else -> AttendanceStatus.PENDING
+    }
+
+    private fun AttendanceStatus.toApiValue(): String = when (this) {
+        AttendanceStatus.PRESENT -> "Present"
+        AttendanceStatus.ABSENT -> "Absent"
+        AttendanceStatus.PENDING -> "Pending"
+    }
+
+    private fun BoardingStatus.toApiValue(): String = when (this) {
+        BoardingStatus.BOARDED -> "Boarded"
+        BoardingStatus.NOT_BOARDED -> "Not Boarded"
+        BoardingStatus.AWAITING -> "Not Boarded"
     }
 
     fun updatePermissions(locationGranted: Boolean, notificationGranted: Boolean) {
@@ -220,16 +457,26 @@ class RouteSyncViewModel : ViewModel() {
     }
 
     fun setMorningAttendance(status: AttendanceStatus) {
-        _uiState.update { state ->
-            if (state.morningLockedByCutoff) return@update state
-            val updatedPassengers = state.passengers.map { p ->
-                if (p.id == "p_aarav") p.copy(selfAttendance = status) else p
+        val token = authToken ?: return showApiError("Sign in to submit attendance.")
+        val passengerId = _uiState.value.apiPassengerId
+            ?: return showApiError("No passenger record is assigned to this account.")
+        if (_uiState.value.morningLockedByCutoff) return
+        viewModelScope.launch {
+            try {
+                api.updateAttendance(token, passengerId, status.toApiValue())
+                _uiState.update { state ->
+                    state.copy(
+                        morningStatus = status,
+                        morningSubmitted = true,
+                        apiError = null,
+                        passengers = state.passengers.map {
+                            if (it.id == passengerId) it.copy(selfAttendance = status) else it
+                        },
+                    )
+                }
+            } catch (error: Exception) {
+                showApiError(error.message ?: "Attendance could not be saved.")
             }
-            state.copy(
-                morningStatus = status,
-                morningSubmitted = true,
-                passengers = updatedPassengers,
-            )
         }
     }
 
@@ -344,13 +591,26 @@ class RouteSyncViewModel : ViewModel() {
     }
 
     fun setPassengerBoarding(passengerId: String, status: BoardingStatus) {
-        _uiState.update { state ->
-            state.copy(
-                passengers = state.passengers.map {
-                    if (it.id == passengerId) it.copy(boardingStatus = status) else it
-                },
-            )
+        val token = authToken ?: return showApiError("Sign in to update passenger boarding.")
+        viewModelScope.launch {
+            try {
+                api.updateBoarding(token, passengerId, status.toApiValue())
+                _uiState.update { state ->
+                    state.copy(
+                        apiError = null,
+                        passengers = state.passengers.map {
+                            if (it.id == passengerId) it.copy(boardingStatus = status) else it
+                        },
+                    )
+                }
+            } catch (error: Exception) {
+                showApiError(error.message ?: "Boarding status could not be saved.")
+            }
         }
+    }
+
+    private fun showApiError(message: String) {
+        _uiState.update { it.copy(apiError = message) }
     }
 
     fun updateStopState(stopId: String, newState: StopState) {
@@ -384,45 +644,42 @@ class RouteSyncViewModel : ViewModel() {
         recalculateShortestPath(optimizeStopOrder = true)
     }
 
-    fun startTrip() {
-        val freshStops = defaultRouteStops()
-        val initialBus = GeoPoint(28.5674, 77.3304)
-        val localSummary = RouteDirectionsRepository.computeLocalShortestPath(
-            busLocation = initialBus,
-            stops = freshStops,
-            optimizeOrder = true,
-        )
-        _uiState.update {
-            it.copy(
-                isTripActive = true,
-                tripElapsedSeconds = 0,
-                busLocation = initialBus,
-                stops = localSummary.reorderedStops,
-                shortestPath = localSummary.summary,
-            )
+    fun startTrip(onComplete: (Boolean) -> Unit = {}) {
+        val token = authToken ?: return showApiError("Sign in to start a trip.")
+        val user = signedInUser ?: return showApiError("Sign in to start a trip.")
+        viewModelScope.launch {
+            try {
+                api.startTrip(token)
+                refreshWorkspace(token, user)
+                onComplete(true)
+            } catch (error: Exception) {
+                showApiError(error.message ?: "The trip could not be started.")
+                onComplete(false)
+            }
         }
-        recalculateShortestPath(optimizeStopOrder = true)
     }
 
-    fun completeTrip(note: String) {
-        _uiState.update {
-            val doneStops = it.stops.map { stop -> stop.copy(state = StopState.COMPLETED) }
-            val destPoint = doneStops.lastOrNull()?.geoPoint ?: it.busLocation
-            it.copy(
-                isTripActive = false,
-                lastIncidentNote = note,
-                busLocation = destPoint,
-                stops = doneStops,
-                shortestPath = RouteDirectionsRepository.computeLocalShortestPath(
-                    busLocation = destPoint,
-                    stops = doneStops,
-                    optimizeOrder = false,
-                ).summary,
-            )
+    fun completeTrip(note: String, onComplete: (Boolean) -> Unit = {}) {
+        val token = authToken ?: return showApiError("Sign in to complete a trip.")
+        val user = signedInUser ?: return showApiError("Sign in to complete a trip.")
+        viewModelScope.launch {
+            try {
+                api.completeTrip(token, note)
+                refreshWorkspace(token, user)
+                _uiState.update { it.copy(lastIncidentNote = note) }
+                onComplete(true)
+            } catch (error: Exception) {
+                showApiError(error.message ?: "The trip could not be completed.")
+                onComplete(false)
+            }
         }
     }
 
     fun updateBusLocation(latitude: Double, longitude: Double) {
+        val token = authToken
+        val now = System.currentTimeMillis()
+        val shouldSync = now - lastLocationSentAtMillis >= 5_000L
+        if (token != null && shouldSync) lastLocationSentAtMillis = now
         val newLocation = GeoPoint(latitude, longitude)
         _uiState.update { state ->
             val localSummary = RouteDirectionsRepository.computeLocalShortestPath(
@@ -436,6 +693,16 @@ class RouteSyncViewModel : ViewModel() {
             )
         }
         recalculateShortestPath(optimizeStopOrder = true)
+        if (token != null && shouldSync) {
+            viewModelScope.launch {
+                try {
+                    api.updateLocation(token, latitude, longitude)
+                    _uiState.update { it.copy(apiError = null) }
+                } catch (error: Exception) {
+                    showApiError(error.message ?: "The vehicle location could not be shared.")
+                }
+            }
+        }
     }
 
     fun recalculateShortestPath(optimizeStopOrder: Boolean = true) {
@@ -490,7 +757,16 @@ class RouteSyncViewModel : ViewModel() {
     }
 
     fun logout() {
-        _uiState.update { it.copy(isLoggedIn = false) }
+        authToken = null
+        signedInUser = null
+        lastLocationSentAtMillis = 0L
+        _uiState.update {
+            it.copy(
+                isLoggedIn = false,
+                loginPassword = "",
+                apiError = null,
+            )
+        }
     }
 }
 

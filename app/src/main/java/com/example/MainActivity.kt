@@ -4,8 +4,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -143,10 +153,11 @@ fun RouteSyncApp(
         navController.navigateRouteSync(route, uiState.selectedRole)
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = RouteSyncRoutes.SPLASH,
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        NavHost(
+            navController = navController,
+            startDestination = RouteSyncRoutes.SPLASH,
+        ) {
         // 01 — Splash
         composable(RouteSyncRoutes.SPLASH) {
             SplashScreen(
@@ -194,17 +205,17 @@ fun RouteSyncApp(
                 onIdentifierChange = viewModel::updateLoginIdentifier,
                 onPasswordChange = viewModel::updateLoginPassword,
                 onBack = { navController.popBackStack() },
+                isSigningIn = uiState.isSigningIn,
                 onForgotPassword = {
                     viewModel.clearPasswordResetBanner()
                     navController.navigate(RouteSyncRoutes.FORGOT_RESET_PASSWORD)
                 },
                 onLoginSubmit = {
-                    viewModel.markLoggedIn()
-                    navController.navigate(RouteSyncRoutes.PERMISSIONS)
+                    viewModel.signIn { success ->
+                        if (success) navController.navigate(RouteSyncRoutes.PERMISSIONS)
+                    }
                 },
-                onLoginWithOtp = {
-                    navController.navigate(RouteSyncRoutes.OTP_VERIFICATION)
-                },
+                onLoginWithOtp = viewModel::rejectUnsupportedOtpLogin,
             )
         }
 
@@ -215,10 +226,7 @@ fun RouteSyncApp(
                 onDigitChange = viewModel::updateOtpDigit,
                 onResendOtp = viewModel::resendOtp,
                 onBack = { navController.popBackStack() },
-                onVerify = {
-                    viewModel.markLoggedIn()
-                    navController.navigate(RouteSyncRoutes.PERMISSIONS)
-                },
+                onVerify = viewModel::rejectUnsupportedOtpLogin,
             )
         }
 
@@ -397,10 +405,13 @@ fun RouteSyncApp(
             StartTripScreen(
                 uiState = uiState,
                 onConfirmStartTrip = {
-                    viewModel.startTrip()
-                    navController.navigate(RouteSyncRoutes.ACTIVE_TRIP) {
-                        popUpTo(RouteSyncRoutes.DRIVER_DASHBOARD)
-                        launchSingleTop = true
+                    viewModel.startTrip { success ->
+                        if (success) {
+                            navController.navigate(RouteSyncRoutes.ACTIVE_TRIP) {
+                                popUpTo(RouteSyncRoutes.DRIVER_DASHBOARD)
+                                launchSingleTop = true
+                            }
+                        }
                     }
                 },
                 onCancel = { navController.popBackStack() },
@@ -460,10 +471,13 @@ fun RouteSyncApp(
             EndTripScreen(
                 uiState = uiState,
                 onConfirmEndTrip = { note ->
-                    viewModel.completeTrip(note)
-                    navController.navigate(RouteSyncRoutes.DRIVER_DASHBOARD) {
-                        popUpTo(RouteSyncRoutes.DRIVER_DASHBOARD) { inclusive = true }
-                        launchSingleTop = true
+                    viewModel.completeTrip(note) { success ->
+                        if (success) {
+                            navController.navigate(RouteSyncRoutes.DRIVER_DASHBOARD) {
+                                popUpTo(RouteSyncRoutes.DRIVER_DASHBOARD) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
                     }
                 },
                 onCancel = { navController.popBackStack() },
@@ -682,6 +696,23 @@ fun RouteSyncApp(
                     }
                 },
             )
+        }
+        }
+        uiState.apiError?.let { message ->
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(16.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFFFE7E1),
+                contentColor = Color(0xFF7A271A),
+                shadowElevation = 6.dp,
+            ) {
+                Text(
+                    text = message,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
         }
     }
 }
